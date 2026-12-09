@@ -1,7 +1,6 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
-import { useFormStatus } from "react-dom";
 import { toast } from "sonner";
 import { createCategory, updateCategory } from "@/actions/categories";
 import type { FormState } from "@/actions/shared";
@@ -20,8 +19,9 @@ const SWATCHES = [
   "#5E9FE8", "#7B76E8", "#B06AE8", "#E86AB0", "#8B8B94",
 ];
 
-function Footer({ isEdit }: { isEdit: boolean }) {
-  const { pending } = useFormStatus();
+// O rodape fica FORA do <form>: `useFormStatus` nao via o envio e o botao
+// nao travava. O estado de envio vem do `useActionState`.
+function Footer({ isEdit, pending }: { isEdit: boolean; pending: boolean }) {
   return (
     <div className="flex gap-2">
       <DialogClose
@@ -64,7 +64,7 @@ export function CategoryFormDialog({
 }) {
   const isEdit = category !== undefined;
   const action = isEdit ? updateCategory.bind(null, category.id) : createCategory;
-  const [state, formAction] = useActionState<FormState, FormData>(action, {});
+  const [state, formAction, pending] = useActionState<FormState, FormData>(action, {});
   const [color, setColor] = useState(category?.color ?? SWATCHES[0]!);
 
   useEffect(() => {
@@ -89,7 +89,7 @@ export function CategoryFormDialog({
             ? undefined
             : "Categorias existem para o casal se entender, não para o sistema."
         }
-        footer={<Footer isEdit={isEdit} />}
+        footer={<Footer isEdit={isEdit} pending={pending} />}
       >
         <form id="category-form" action={formAction} className="space-y-3">
           {state.error ? (

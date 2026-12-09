@@ -10,7 +10,12 @@ export interface ChipOption {
 }
 
 /**
- * Filtro em chips roláveis (membro, cartão).
+ * Filtro em chips (membro, cartão, categoria).
+ *
+ * Quebra em linhas, em vez de rolar para o lado: a rolagem sem barra
+ * escondia as opções da direita - no computador, sem gesto de arrastar, o
+ * terceiro cartão e as categorias depois de "Alimentação" ficavam
+ * inalcançáveis. O filtro mora na janela de Filtros, que rola na vertical.
  *
  * Os nomes vêm sempre de `profiles` - a secao 4 proíbe nome fixo em código,
  * e "Todos" é a única string literal aqui.
@@ -54,8 +59,7 @@ export function FilterChips({
     <div
       role="group"
       aria-label={label}
-      // Rola no celular sem barra visível, em vez de quebrar em duas linhas.
-      className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden"
+      className="flex flex-wrap gap-2"
     >
       {items.map((item) => {
         const isActive = item.key === "__all" ? active === null : active === item.value;
@@ -67,7 +71,7 @@ export function FilterChips({
             aria-pressed={isActive}
             onClick={() => select(item.key === "__all" ? null : item.value)}
             className={cn(
-              "min-h-9 shrink-0 whitespace-nowrap rounded-full border px-3.5 text-corpo transition-colors disabled:opacity-50",
+              "min-h-11 max-w-full truncate rounded-full border px-3.5 text-corpo transition-colors disabled:opacity-50",
               isActive
                 ? "border-brand bg-brand-soft text-ink"
                 : "border-line bg-surface-2 text-ink-muted hover:text-ink",

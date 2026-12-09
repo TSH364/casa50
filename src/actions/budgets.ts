@@ -144,67 +144,6 @@ export async function setBudget(input: unknown): Promise<FormState> {
   return { ok: true };
 }
 
-/**
- * Copia os limites do mês anterior (secao 12).
- *
- * Não sobrescreve o que já existe: se o casal já definiu dezembro, copiar
- * novembro por cima apagaria uma decisão deliberada.
- */
-export async function copyBudgetsFromPreviousMonth(
-  month: string,
-): Promise<FormState & { copied?: number }> {
-  if (!isMonthKey(month)) return { error: "Mês inválido." };
-
-  const [houseId, user] = await Promise.all([requireHouseId(), getCurrentUser()]);
-  const supabase = await createClient();
-  const previous = addMonths(month, -1);
-
-  const [{ data: source }, { data: existing }] = await Promise.all([
-    supabase
-      .from("budgets")
-      .select("category_id, limit_amount")
-      .eq("house_id", houseId)
-      .eq("month", fromMonthKey(previous)),
-    supabase
-      .from("budgets")
-      .select("category_id")
-      .eq("house_id", houseId)
-      .eq("month", fromMonthKey(month)),
-  ]);
-
-  const taken = new Set((existing ?? []).map((b) => b.category_id as string));
-  const rows = (source ?? [])
-    .filter((b) => !taken.has(b.category_id as string))
-    .map((b) => ({
-      house_id: houseId,
-      category_id: b.category_id as string,
-      month: fromMonthKey(month),
-      limit_amount: b.limit_amount as number,
-      created_by: user?.id ?? null,
-    }));
-
-  if (rows.length === 0) {
-    return {
-      ok: true,
-      copied: 0,
-      error:
-        (source ?? []).length === 0
-          ? "O mês anterior não tem orçamentos para copiar."
-          : undefined,
-    };
-  }
-
-  const { error } = await supabase.from("budgets").insert(rows);
-  if (error) {
-    console.error("[orcamentos] falha ao copiar", { code: error.code });
-    return { error: "Não foi possível copiar os orçamentos." };
-  }
-
-  revalidatePath("/orcamentos");
-  revalidatePath("/inicio");
-  return { ok: true, copied: rows.length };
-}
-
 const applySchema = z.object({
   month: z.string().refine(isMonthKey, "Mês inválido."),
   changes: z
@@ -281,8 +220,9 @@ export async function applyBudgetChanges(input: unknown): Promise<FormState & { 
  * e um numero que o cliente pode forjar, e este vira teto de gasto da casa.
  *
  * NUNCA sobrescreve limite existente. Quem ja definiu um teto decidiu, e uma
- * media do historico passando por cima apagaria a decisao - mesma regra que
- * `copyBudgetsFromPreviousMonth` segue.
+ * media do historico passando por cima apagaria a decisao. Como o limite e
+ * continuo, "existente" e o que vale no mes: o definido nele ou o que vem de
+ * um mes anterior - inclusive o zero de quem tirou o limite.
  */
 export async function applySuggestedBudgets(
   month: string,
@@ -306,7 +246,7 @@ export async function applySuggestedBudgets(
       .from("budgets")
       .select("category_id")
       .eq("house_id", houseId)
-      .eq("month", fromMonthKey(month)),
+      .lte("month", fromMonthKey(month)),
   ]);
 
   // Total de cada categoria em cada mes, separadamente: a media precisa dos

@@ -1,7 +1,6 @@
 "use client";
 
 import { useActionState, useEffect } from "react";
-import { useFormStatus } from "react-dom";
 import { toast } from "sonner";
 import { createCard, updateCard } from "@/actions/cards";
 import type { FormState } from "@/actions/shared";
@@ -20,8 +19,9 @@ const BRANDS = [
   { value: "Outra", label: "Outra" },
 ];
 
-function Footer({ isEdit }: { isEdit: boolean }) {
-  const { pending } = useFormStatus();
+// O rodape fica FORA do <form>: `useFormStatus` nao via o envio e o botao
+// nao travava. O estado de envio vem do `useActionState`.
+function Footer({ isEdit, pending }: { isEdit: boolean; pending: boolean }) {
   return (
     <div className="flex gap-2">
       <DialogClose
@@ -58,7 +58,7 @@ export function CardFormDialog({
 }) {
   const isEdit = card !== undefined;
   const action = isEdit ? updateCard.bind(null, card.id) : createCard;
-  const [state, formAction] = useActionState<FormState, FormData>(action, {});
+  const [state, formAction, pending] = useActionState<FormState, FormData>(action, {});
 
   // A action não redireciona; o diálogo só fecha quando ela confirma sucesso,
   // para nunca sinalizar "salvo" sem ter gravado no banco (secao 9).
@@ -78,7 +78,7 @@ export function CardFormDialog({
         description={
           isEdit ? undefined : "O dono do cartão é quem paga a fatura."
         }
-        footer={<Footer isEdit={isEdit} />}
+        footer={<Footer isEdit={isEdit} pending={pending} />}
       >
         <form id="card-form" action={formAction} className="space-y-4" noValidate>
           <Field label="Nome" htmlFor="name" error={err.name}>

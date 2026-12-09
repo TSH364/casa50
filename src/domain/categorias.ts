@@ -29,3 +29,24 @@ export function categoriasDoLado(
   for (const c of categories) if (fica.has(c.id) && c.parentId) fica.add(c.parentId);
   return categories.filter((c) => c.kind === lado || fica.has(c.id));
 }
+
+/**
+ * Os nomes do que esta fora dos totais, sem repetir.
+ *
+ * Uma empresa costuma ter os dois lados: o gasto "TSH" e a receita "TSH". Os
+ * dois saem juntos dos totais - senao o saldo fica com a receita da empresa e
+ * sem o custo dela, um numero que nao existe - mas na tela sao uma coisa so:
+ * "sem TSH", e nao "sem TSH, TSH".
+ */
+export function nomesForaDosTotais(categories: readonly Pick<Category, "name">[]): string[] {
+  const vistos = new Set<string>();
+  const nomes: string[] = [];
+  for (const c of categories) {
+    const nome = c.name.trim();
+    const chave = nome.toLocaleLowerCase("pt-BR");
+    if (!nome || vistos.has(chave)) continue;
+    vistos.add(chave);
+    nomes.push(nome);
+  }
+  return nomes;
+}
