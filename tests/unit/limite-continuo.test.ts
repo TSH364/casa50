@@ -85,6 +85,25 @@ function tabela(nome: string) {
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
 vi.mock("@/actions/shared", () => ({ requireHouseId: async () => "casa-1" }));
+const CASA = "00000000-0000-4000-8000-000000000002";
+vi.mock("@/lib/house-view", () => ({
+  houseView: async () => ({
+    excludeCategoryIds: [],
+    categories: [
+      { id: "00000000-0000-4000-8000-000000000001", name: "Mercado", parentId: null },
+      { id: CASA, name: "Casa", parentId: null },
+    ],
+  }),
+}));
+vi.mock("@/data/queries", () => ({
+  listTransactions: async () =>
+    ["2026-08", "2026-09", "2026-10"].flatMap((m) =>
+      ["00000000-0000-4000-8000-000000000001", CASA].map((categoryId, i) => ({
+        id: `${m}-${i}`, invoiceMonth: m, date: `${m}-10`, amount: 1000, type: "expense", status: "confirmed",
+        categoryId, subcategoryId: null, isHidden: false, installment: null, memberId: null, cardId: null,
+      })),
+    ),
+}));
 vi.mock("@/lib/supabase/server", () => ({
   getCurrentUser: async () => ({ id: "user-1" }),
   createClient: async () => ({ from: (t: string) => tabela(t) }),
@@ -124,5 +143,24 @@ describe("tirar o limite", () => {
     const { setBudget } = await import("@/actions/budgets");
     const r = await setBudget({ categoryId: MER, month: "2026-11", limitCents: 0 });
     expect(r.error).toMatch(/falta aplicar a atualização do banco/);
+  });
+});
+
+describe("usar a média", () => {
+  beforeEach(() => {
+    estado.chamadas.length = 0;
+    estado.anteriores = [];
+  });
+
+  it("não passa por cima de um limite que vem de um mês anterior", async () => {
+    // Mercado tem limite desde setembro; Casa nao tem nenhum.
+    estado.anteriores = [{ category_id: MER }];
+    const { applySuggestedBudgets } = await import("@/actions/budgets");
+    const r = await applySuggestedBudgets("2026-11");
+    expect(r.created).toBe(1);
+    const leitura = estado.chamadas.find((c) => c.tabela === "budgets" && c.operacao === "select")!;
+    expect(leitura.filtros).toContainEqual(["lte:month", "2026-11-01"]);
+    const [inserido] = ops("insert");
+    expect((inserido!.payload as { category_id: string }[]).map((p) => p.category_id)).toEqual([CASA]);
   });
 });

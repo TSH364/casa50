@@ -250,7 +250,7 @@ export async function MonthPanels({
         />
         {budgetRows.length === 0 ? (
           <p className="text-corpo text-ink-faint">
-            Nenhum limite definido para {monthLabel(month)}.
+            Nenhum limite de gasto ainda. Defina em Categorias ou em Orçamentos: vale de um mês em diante.
           </p>
         ) : (
           <ul className="space-y-2">

@@ -2,10 +2,9 @@
 
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import { Copy, Lightbulb } from "lucide-react";
+import { Lightbulb } from "lucide-react";
 import {
   applySuggestedBudgets,
-  copyBudgetsFromPreviousMonth,
   setBudget,
 } from "@/actions/budgets";
 import { Button } from "@/components/ui/button";
@@ -76,16 +75,6 @@ export function BudgetsManager({
             : `Orçamento de ${category.name} definido.`,
         );
       setEditing(null);
-    });
-  }
-
-  function copyPrevious() {
-    startTransition(async () => {
-      const result = await copyBudgetsFromPreviousMonth(month);
-      if (result.error) toast.error(result.error);
-      else if (result.copied === 0)
-        toast.info("Nada novo para copiar — este mês já está definido.");
-      else toast.success(`${result.copied} orçamento(s) copiados.`);
     });
   }
 
@@ -230,17 +219,7 @@ export function BudgetsManager({
       <Panel>
         <CardHeader
           title={`Orçamentos de ${monthLabel(month)}`}
-          description="O limite vale só para este mês — ajustar dezembro não mexe em novembro."
-          action={
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={pending}
-              onClick={copyPrevious}
-            >
-              <Copy aria-hidden /> Copiar anterior
-            </Button>
-          }
+          description="Cada limite vale deste mês em diante, até você mudar: não precisa definir de novo todo mês. Mudar um mês não mexe nos anteriores."
         />
 
         {withBudget.length > 0 ? (
@@ -262,8 +241,8 @@ export function BudgetsManager({
         ) : (
           <div className="py-4 text-center">
             <p className="text-corpo text-ink-faint">
-              Nenhum limite definido para este mês. Toque numa categoria abaixo
-              para começar
+              Nenhum limite ainda. Toque numa categoria abaixo para definir: ele
+              vale deste mês em diante
               {comSugestao.length > 0 ? " — ou aceite a média de uma vez." : "."}
             </p>
             {/* O número e o total vão no próprio botão: um atalho que não diz
@@ -296,7 +275,7 @@ export function BudgetsManager({
         <Panel>
           <CardHeader
             title="Sem orçamento"
-            description="Categorias que ainda não têm limite neste mês."
+            description="Categorias ainda sem limite."
           />
           <ul className="space-y-2">{without.map(renderRow)}</ul>
         </Panel>
