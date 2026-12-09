@@ -104,7 +104,7 @@ export default async function InicioPage({
       ? null
       : view.showingAll
         ? "tudo"
-        : `sem ${view.excluded.map((c) => c.name).join(", ")}`,
+        : `sem ${view.excludedNames.join(", ")}`,
   ].filter(Boolean);
   const resumoFiltros = partes.join(" · ");
   const filtroAtivo = memberId !== null || cardId !== null || view.showingAll;

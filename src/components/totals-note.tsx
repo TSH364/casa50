@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { SHOW_ALL, type HouseView } from "@/lib/house-view";
-import type { Category } from "@/domain/types";
 
 /**
  * A chave que liga e desliga o que nao e gasto da casa.
@@ -39,7 +38,7 @@ export function TotalsNote({
   }
   if (!view.showingAll) params.set("totais", SHOW_ALL);
 
-  const nomes = listar(view.excluded);
+  const nomes = listar(view.excludedNames);
   const ligado = view.showingAll;
 
   return (
@@ -90,12 +89,12 @@ export function TotalsNote({
           {ligado ? (
             <>
               <span className="text-ink-muted">{nomes}</span>{" "}
-              {view.excluded.length === 1 ? "entra" : "entram"} nestes números.
+              {view.excludedNames.length === 1 ? "entra" : "entram"} nestes números.
             </>
           ) : (
             <>
               <span className="text-ink-muted">{nomes}</span>{" "}
-              {view.excluded.length === 1 ? "está fora" : "estão fora"} destes
+              {view.excludedNames.length === 1 ? "está fora" : "estão fora"} destes
               números.
             </>
           )}
@@ -106,8 +105,7 @@ export function TotalsNote({
 }
 
 /** "TSH", "TSH e Empresa", "A, B e C". */
-function listar(categories: Category[]): string {
-  const nomes = categories.map((c) => c.name);
+function listar(nomes: string[]): string {
   if (nomes.length <= 1) return nomes[0] ?? "";
   return `${nomes.slice(0, -1).join(", ")} e ${nomes[nomes.length - 1]}`;
 }

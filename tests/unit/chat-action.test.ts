@@ -84,6 +84,7 @@ vi.mock("@/lib/house-view", () => ({
       { id: "tra", houseId: "casa-1", name: "Transporte", color: "#00f", icon: null, parentId: null, isActive: true, kind: "expense" as const, excludedFromTotals: false },
     ],
     excluded: [],
+    excludedNames: [],
     excludeCategoryIds: [],
     showingAll: false,
   }),

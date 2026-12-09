@@ -186,7 +186,7 @@ export async function askHouse(input: z.input<typeof schema>): Promise<ChatReply
     incomeCategories: view.categories
       .filter((c) => c.parentId === null && c.isActive && c.kind === "income")
       .map((c) => c.name),
-    excludedCategories: view.excluded.map((c) => c.name),
+    excludedCategories: view.excludedNames,
     // Cartoes nao vao: nenhuma ferramenta filtra por cartao, e o nome que a
     // importacao cria ("Cartao 6869") carrega o final - que a tela promete
     // nao mandar.

@@ -152,33 +152,33 @@ export function CategoriesManager({
                         Só categoria de primeiro nível recebe a marca: o corte
                         é sobre o que a casa considera gasto seu, e dividir
                         isso dentro de uma categoria criaria um total que não
-                        fecha com a soma das partes. Receita nunca soma no
-                        gasto, entao nao tem o olho.
+                        fecha com a soma das partes. Receita também tem o olho:
+                        a empresa que sai dos totais leva junto o dinheiro que
+                        entra por ela, senão o saldo conta a receita e esquece
+                        o custo.
                       */}
-                      {kind === "expense" ? (
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          disabled={pending}
-                          aria-label={
-                            parent.excludedFromTotals
-                              ? `Fazer ${parent.name} contar nos totais da casa`
-                              : `Tirar ${parent.name} dos totais da casa`
-                          }
-                          title={
-                            parent.excludedFromTotals
-                              ? "Fora dos totais da casa"
-                              : "Conta nos totais da casa"
-                          }
-                          onClick={() => toggleTotals(parent)}
-                        >
-                          {parent.excludedFromTotals ? (
-                            <EyeOff aria-hidden />
-                          ) : (
-                            <Eye aria-hidden />
-                          )}
-                        </Button>
-                      ) : null}
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        disabled={pending}
+                        aria-label={
+                          parent.excludedFromTotals
+                            ? `Fazer ${parent.name} contar nos totais da casa`
+                            : `Tirar ${parent.name} dos totais da casa`
+                        }
+                        title={
+                          parent.excludedFromTotals
+                            ? "Fora dos totais da casa"
+                            : "Conta nos totais da casa"
+                        }
+                        onClick={() => toggleTotals(parent)}
+                      >
+                        {parent.excludedFromTotals ? (
+                          <EyeOff aria-hidden />
+                        ) : (
+                          <Eye aria-hidden />
+                        )}
+                      </Button>
                       <Button
                         variant="ghost"
                         size="icon"

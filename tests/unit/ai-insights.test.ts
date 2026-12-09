@@ -200,7 +200,7 @@ vi.mock("@/lib/ai-config", () => ({ getAiKey: async () => "sk-or-da-casa" }));
 vi.mock("@/lib/ai-usage", () => ({ recordAiUsage: async (...a: unknown[]) => estado.usos.push(a) }));
 vi.mock("@/lib/house-view", () => ({
   SHOW_ALL: "tudo",
-  houseView: async () => ({ categories: [MERCADO, DELIVERY], excludeCategoryIds: [], excluded: [], showingAll: false }),
+  houseView: async () => ({ categories: [MERCADO, DELIVERY], excludeCategoryIds: [], excluded: [], excludedNames: [], showingAll: false }),
 }));
 vi.mock("@/lib/houses", () => ({
   listMembers: async () => [{ userId: "v", fullName: "Vinicius Roselli", email: "x@y", role: "owner" }],
