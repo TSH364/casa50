@@ -1,7 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState, useTransition } from "react";
-import { useFormStatus } from "react-dom";
+import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { createTransaction, updateTransaction } from "@/actions/transactions";
 import { suggestCategoryFromText } from "@/actions/jev";
@@ -49,8 +48,13 @@ function todayIso() {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 }
 
-function Footer({ isEdit }: { isEdit: boolean }) {
-  const { pending } = useFormStatus();
+/**
+ * Os botoes do rodape. Ficam FORA do <form> (o rodape da janela e outra
+ * regiao), entao `useFormStatus` nunca via o envio: o botao nao travava nem
+ * dizia "Salvando…", e quem clicava de novo gravava o lancamento duas vezes.
+ * O estado vem do `useActionState` do formulario.
+ */
+function Footer({ isEdit, pending }: { isEdit: boolean; pending: boolean }) {
   return (
     <div className="flex gap-2">
       <DialogClose
@@ -125,7 +129,14 @@ export function TransactionFormDialog({
   const action = isEdit
     ? updateTransaction.bind(null, transaction.id)
     : createTransaction;
-  const [state, formAction] = useActionState<FormState, FormData>(action, {});
+  const [state, formAction, salvando] = useActionState<FormState, FormData>(action, {});
+  // Trava de envio: clique duplo rapido (ou Enter) dispara antes de o
+  // `salvando` chegar na tela. Solta quando a resposta volta - com erro, a
+  // casa corrige e envia de novo; com sucesso, a janela fecha.
+  const enviando = useRef(false);
+  useEffect(() => {
+    enviando.current = false;
+  }, [state]);
 
   const [categoryId, setCategoryId] = useState(inicial?.categoryId ?? "");
   const [subcategoryId, setSubcategoryId] = useState(
@@ -223,12 +234,20 @@ export function TransactionFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         title={isEdit ? "Editar lançamento" : receita ? "Nova receita" : "Novo lançamento"}
-        footer={<Footer isEdit={isEdit} />}
+        footer={<Footer isEdit={isEdit} pending={salvando} />}
       >
         <form
           key={modelo?.chave ?? "novo"}
           id="transaction-form"
           action={formAction}
+          onSubmit={(e) => {
+            if (enviando.current || salvando) {
+              e.preventDefault();
+              return;
+            }
+            enviando.current = true;
+          }}
+          aria-busy={salvando}
           className="space-y-4"
           noValidate
         >

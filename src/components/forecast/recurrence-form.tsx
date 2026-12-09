@@ -1,7 +1,6 @@
 "use client";
 
 import { useActionState, useEffect } from "react";
-import { useFormStatus } from "react-dom";
 import { toast } from "sonner";
 import { createRecurrence, updateRecurrence } from "@/actions/recurrences";
 import type { FormState } from "@/actions/shared";
@@ -17,8 +16,9 @@ const INTERVALS = [
   { value: "yearly", label: "Todo ano" },
 ];
 
-function Footer({ isEdit }: { isEdit: boolean }) {
-  const { pending } = useFormStatus();
+// O rodape fica FORA do <form>: `useFormStatus` nao via o envio e o botao
+// nao travava. O estado de envio vem do `useActionState`.
+function Footer({ isEdit, pending }: { isEdit: boolean; pending: boolean }) {
   return (
     <div className="flex gap-2">
       <DialogClose
@@ -61,7 +61,7 @@ export function RecurrenceFormDialog({
   const action = isEdit
     ? updateRecurrence.bind(null, recurrence.id)
     : createRecurrence;
-  const [state, formAction] = useActionState<FormState, FormData>(action, {});
+  const [state, formAction, pending] = useActionState<FormState, FormData>(action, {});
 
   useEffect(() => {
     if (state.ok) {
@@ -75,7 +75,7 @@ export function RecurrenceFormDialog({
       <DialogContent
         title={isEdit ? "Editar recorrência" : "Nova recorrência"}
         description="Isto não cria lançamento: descreve o que deve aparecer, para o app avisar quando não aparecer."
-        footer={<Footer isEdit={isEdit} />}
+        footer={<Footer isEdit={isEdit} pending={pending} />}
       >
         <form id="recurrence-form" action={formAction} className="space-y-3">
           {state.error ? (

@@ -1,7 +1,6 @@
 "use client";
 
 import { useActionState, useEffect } from "react";
-import { useFormStatus } from "react-dom";
 import { toast } from "sonner";
 import { addGoalDeposit, createGoal, updateGoal } from "@/actions/goals";
 import type { FormState } from "@/actions/shared";
@@ -11,8 +10,9 @@ import { Select } from "@/components/ui/select";
 import type { Goal } from "@/domain/types";
 import type { MemberSummary } from "@/lib/houses";
 
-function Footer({ form, label }: { form: string; label: string }) {
-  const { pending } = useFormStatus();
+// O rodape fica FORA do <form>: `useFormStatus` nao via o envio e o botao
+// nao travava. O estado de envio vem do `useActionState`.
+function Footer({ form, label, pending }: { form: string; label: string; pending: boolean }) {
   return (
     <div className="flex gap-2">
       <DialogClose
@@ -48,7 +48,7 @@ export function GoalFormDialog({
 }) {
   const isEdit = goal !== undefined;
   const action = isEdit ? updateGoal.bind(null, goal.id) : createGoal;
-  const [state, formAction] = useActionState<FormState, FormData>(action, {});
+  const [state, formAction, pending] = useActionState<FormState, FormData>(action, {});
 
   useEffect(() => {
     if (state.ok) {
@@ -63,7 +63,7 @@ export function GoalFormDialog({
         title={isEdit ? "Editar meta" : "Nova meta"}
         description="O acumulado vem dos aportes registrados — não é um número digitado."
         footer={
-          <Footer form="goal-form" label={isEdit ? "Salvar" : "Criar meta"} />
+          <Footer form="goal-form" label={isEdit ? "Salvar" : "Criar meta"} pending={pending} />
         }
       >
         <form id="goal-form" action={formAction} className="space-y-3">
@@ -178,7 +178,7 @@ export function DepositDialog({
   goal: Goal | undefined;
   members: MemberSummary[];
 }) {
-  const [state, formAction] = useActionState<FormState, FormData>(
+  const [state, formAction, pending] = useActionState<FormState, FormData>(
     addGoalDeposit,
     {},
   );
@@ -197,7 +197,7 @@ export function DepositDialog({
       <DialogContent
         title="Registrar aporte"
         description={`Em ${goal.name}. Valor negativo registra uma retirada.`}
-        footer={<Footer form="deposit-form" label="Registrar" />}
+        footer={<Footer form="deposit-form" label="Registrar" pending={pending} />}
       >
         <form id="deposit-form" action={formAction} className="space-y-3">
           <input type="hidden" name="goalId" value={goal.id} />
