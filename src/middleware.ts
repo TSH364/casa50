@@ -3,10 +3,11 @@ import { NextResponse, type NextRequest } from "next/server";
 import { publicEnv } from "@/lib/env";
 
 /**
- * Rotas que nao exigem sessao. `/api/ha` e o Home Assistant, que chega com o
- * codigo da casa no cabecalho, e nao com login (ver `app/api/ha/shared.ts`).
+ * Rotas que nao exigem sessao. `/api/ha` e o Home Assistant e `/api/agent`
+ * e o agente (Muse): os dois chegam com o codigo da casa no cabecalho, e
+ * nao com login (ver `app/api/ha/shared.ts` e `app/api/agent/shared.ts`).
  */
-const PUBLIC_PATHS = ["/entrar", "/criar-conta", "/auth", "/recuperar-senha", "/api/ha"];
+const PUBLIC_PATHS = ["/entrar", "/criar-conta", "/auth", "/recuperar-senha", "/api/ha", "/api/agent"];
 
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
