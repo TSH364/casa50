@@ -23,6 +23,8 @@ import { getAiStatus } from "@/lib/ai-config";
 import { buildInfo, buildLabel } from "@/lib/version";
 import { HomeAssistantCard } from "@/components/house/home-assistant";
 import { estadoHA } from "@/data/home-assistant";
+import { AgenteCard } from "@/components/house/agente";
+import { estadoAgente } from "@/data/agente";
 import { siteUrl } from "@/lib/env";
 
 export const metadata: Metadata = { title: "Casa · Fluxo" };
@@ -67,6 +69,9 @@ export default async function CasaPage({
 
   // O Home Assistant: so o estado - o codigo nunca volta do banco.
   const ha = active ? await estadoHA(active.id) : null;
+
+  // O agente (Muse): idem, so o estado.
+  const agente = active ? await estadoAgente(active.id) : null;
 
   // O Gmail do secretario: o refresh token esta no Vault; aqui, so o estado.
   const secretario = active ? await carregarSecretario(active.id, 0) : null;
@@ -131,6 +136,10 @@ export default async function CasaPage({
 
       {active && ha ? (
         <HomeAssistantCard estado={ha} podeConfigurar={active.role !== "viewer"} base={siteUrl()} />
+      ) : null}
+
+      {active && agente ? (
+        <AgenteCard estado={agente} podeConfigurar={active.role !== "viewer"} />
       ) : null}
 
       {active ? (
